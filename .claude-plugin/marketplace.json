@@ -17,6 +17,11 @@
       "name": "whisper",
       "source": "./plugins/whisper",
       "description": "faster-whisper 녹음 받아쓰기 (한국어 포함 99개 언어)"
+    },
+    {
+      "name": "video-studio",
+      "source": "./plugins/video-studio",
+      "description": "영상 보기(watch)·소리 듣고 만들기(earshot)·영상 제작(OpenMontage) 묶음, 기존 whisper·yt-dlp와 역할 분담"
     }
   ]
 }
