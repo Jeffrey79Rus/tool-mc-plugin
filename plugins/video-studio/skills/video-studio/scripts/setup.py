@@ -2,7 +2,7 @@
 """video-studio 도구 설치·점검 (macOS·Linux·Windows, Python 3.10+).
 
 사용법: python setup.py check | watch | earshot | openmontage | all
-- watch       : yt-dlp (영상 내려받기). ffmpeg는 점검만 한다
+- watch       : yt-dlp (영상 내려받기)와 유튜브용 JavaScript 실행기 지정. ffmpeg는 점검만 한다
 - earshot     : earshot + 듣기 모델 실행 부품 (수 GB)
 - openmontage : ~/video-studio/OpenMontage 에 원본을 내려받아 설치 (약 1GB)
 이미 설치된 것은 건너뛴다. 관리자 권한은 쓰지 않는다.
@@ -60,10 +60,39 @@ def need_ffmpeg():
               " / macOS: brew install ffmpeg / Ubuntu: sudo apt-get install -y ffmpeg")
 
 
+def yt_dlp_config():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "yt-dlp" / "config"
+
+
+def js_runtime():
+    """유튜브 내려받기에 쓸 JavaScript 실행기. yt-dlp는 Deno만 자동으로 찾고 Node.js는 설정이 있어야 쓴다."""
+    if shutil.which("deno"):
+        return shutil.which("deno")
+    config = yt_dlp_config()
+    if shutil.which("node") and config.exists() and "--js-runtimes" in config.read_text(encoding="utf-8", errors="replace"):
+        return shutil.which("node")
+    return None
+
+
+def need_js_runtime():
+    if js_runtime():
+        return
+    if not shutil.which("node"):
+        print("Deno·Node.js 없음(유튜브에서 403 오류가 날 수 있음). Node.js: https://nodejs.org 또는 Deno: https://deno.com")
+        return
+    # 기존 설정은 그대로 두고 한 줄만 덧붙인다
+    config = yt_dlp_config()
+    config.parent.mkdir(parents=True, exist_ok=True)
+    old = config.read_text(encoding="utf-8") if config.exists() else ""
+    config.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "--js-runtimes node\n", encoding="utf-8")
+    print(f"유튜브용 JavaScript 실행기로 Node.js를 지정함: {config}")
+
+
 def install_watch():
     need_ffmpeg()
     if not tool_bin("yt-dlp"):
         must([*uv(), "tool", "install", "yt-dlp[default]"])
+    need_js_runtime()
     # 기본값: 영상은 이 컴퓨터 안에서만 분석하고, 받아쓰기는 whisper-transcribe에 맡긴다.
     # 이미 고른 설정이 있으면 건드리지 않는다
     if not (Path.home() / ".config" / "watch" / ".env").exists():
@@ -116,11 +145,12 @@ def check():
     rows = [
         ("ffmpeg", shutil.which("ffmpeg")),
         ("yt-dlp", tool_bin("yt-dlp")),
+        ("js-runtime", js_runtime()),
         ("earshot", tool_bin("earshot")),
         ("openmontage", str(OM) if OM_DONE.exists() else None),
     ]
     for name, path in rows:
-        note = "" if not path or name == "openmontage" or shutil.which(name) else "  (PATH에 없음: 이 전체 경로로 실행)"
+        note = "" if not path or name in ("openmontage", "js-runtime") or shutil.which(name) else "  (PATH에 없음: 이 전체 경로로 실행)"
         print(f"{name:12} {'준비됨  ' + path + note if path else '없음'}")
 
 
