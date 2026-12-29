@@ -1,6 +1,6 @@
 {
   "name": "video-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "영상을 보고(watch)·소리를 듣고(earshot)·새 영상을 만드는(OpenMontage) 도구 묶음. 이미 쓰는 yt-dlp-download·whisper-transcribe와 겹치지 않게 역할을 나눈다.",
   "author": {
     "name": "Jeffrey Chun"
