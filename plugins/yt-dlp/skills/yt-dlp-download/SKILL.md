@@ -22,9 +22,10 @@ bash <이 스킬 폴더>/scripts/setup.sh      # 마지막 줄 "준비됨: <pyth
 ```
 
 - 이미 설치돼 있으면 그 python 경로만 알려 준다. 없으면 `~/.cache/yt-dlp-skill/venv`를 만들어 설치한다.
-- Windows: `py -m pip install -U yt-dlp` 후 `py <스킬 폴더>\scripts\download.py ...`
+- Windows: `py -m pip install -U "yt-dlp[default]"` 후 `py <스킬 폴더>\scripts\download.py ...`
 - `ffmpeg`가 있어야 음성 추출·화질 합치기·구간 자르기가 된다.
-- yt-dlp는 사이트 변경에 맞춰 자주 갱신된다. "Unable to extract", "Sign in to confirm you're not a bot" 류 오류가 나면 먼저 `pip install -U yt-dlp`로 최신판을 받는다.
+- 유튜브는 **Deno나 Node.js 중 하나**가 있어야 받아진다. 있는 것을 자동으로 쓴다. 둘 다 없으면 "403 Forbidden"이나 "No supported JavaScript runtime" 경고가 난다.
+- yt-dlp는 사이트 변경에 맞춰 자주 갱신된다. "Unable to extract", "Sign in to confirm you're not a bot" 류 오류가 나면 먼저 `pip install -U "yt-dlp[default]"`로 최신판을 받는다.
 
 | 도메인 | 용도 |
 |---|---|

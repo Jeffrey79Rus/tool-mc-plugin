@@ -108,6 +108,8 @@ def base_opts(a) -> dict:
         "no_warnings": False,
         "retries": 5,
         "fragment_retries": 5,
+        # 유튜브는 JavaScript 실행기가 있어야 받아진다(없으면 403). yt-dlp 기본값은 Deno만 찾으므로 Node.js도 쓰게 한다
+        "js_runtimes": {"deno": {}, "node": {}},
     }
     if a.cookies_from_browser:
         opts["cookiesfrombrowser"] = (a.cookies_from_browser,)
